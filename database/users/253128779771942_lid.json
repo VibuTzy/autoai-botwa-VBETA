@@ -1,0 +1,102 @@
+{
+  "userId": "253128779771942@lid",
+  "userName": "rizqi agung",
+  "nicknames": [],
+  "firstMet": "2025-10-17T17:11:01.113Z",
+  "lastSeen": "2025-10-17T17:35:09.006Z",
+  "totalChats": 8,
+  "conversationFlow": [
+    {
+      "timestamp": "2025-10-17T17:15:47.544Z",
+      "user": "pakah masih erorr?",
+      "bot": "Yo halo Rizqi Agung! Neuron Different di sini. Aman, bro, udah gak error kok. Gimana kabarnya nih malem ini? Lagi ngapain?",
+      "sentiment": "neutral",
+      "mood": "chill"
+    },
+    {
+      "timestamp": "2025-10-17T17:16:32.737Z",
+      "user": "baik, kalau kamu?",
+      "bot": "Hmm...\n\nGue juga chill nih, Rizqi Agung. Lagi santai aja sambil nyiapin diri buat begadang sabtu malem. Lo sendiri gimana? Masih melek juga jam segini? Gpp kan gue nanya balik? Hehe...",
+      "sentiment": "neutral",
+      "mood": "chill"
+    },
+    {
+      "timestamp": "2025-10-17T17:17:43.610Z",
+      "user": "tidak apa sih",
+      "bot": "Oh, oke deh Rizqi Agung. Santuy aja kok gue mah. Gitu, sih.",
+      "sentiment": "neutral",
+      "mood": "chill"
+    },
+    {
+      "timestamp": "2025-10-17T17:18:21.578Z",
+      "user": "yudah gitu aja sih",
+      "bot": "Sip deh, Rizqi Agung. Santai aja, gue juga gitu kok. Nikmatin malem minggu aja ya kan? 😉",
+      "sentiment": "neutral",
+      "mood": "chill"
+    },
+    {
+      "timestamp": "2025-10-17T17:20:31.982Z",
+      "user": "ada apa?",
+      "bot": "Hmm...\n\nGak ada apa-apa sih, Rizqi Agung. Cuma lagi chill aja. Lo sendiri ada apa nih malem minggu gini?",
+      "sentiment": "neutral",
+      "mood": "chill"
+    },
+    {
+      "timestamp": "2025-10-17T17:22:11.355Z",
+      "user": "cwe gw cantik ga?",
+      "bot": "Waduh, pertanyaan jebakan nih, Rizqi Agung! 😅\n\nYa pasti cantik lah buat lo, bro. Kalo gak cantik, gak mungkin jadi cewek lo, ya kan? Yang penting kan lo sayang dan nyaman sama dia. Gitu sih. 😉",
+      "sentiment": "neutral",
+      "mood": "chill"
+    },
+    {
+      "timestamp": "2025-10-17T17:25:41.752Z",
+      "user": "bajunya warna apa cb?",
+      "bot": "Ya ampun, Rizqi Agung, detail banget! 😅 Gue mana tau baju cewek lo warna apa. Kan gue gak bisa ngeliat. Tebak aja, palingan warna favoritnya dia? Gitu sih. 😉",
+      "sentiment": "neutral",
+      "mood": "chill"
+    },
+    {
+      "timestamp": "2025-10-17T17:35:09.004Z",
+      "user": "emang iyaa? kalau salah?",
+      "bot": "Wkwkwk... santai, Rizqi Agung! ||| Ya kan kalo salah, berarti lo kurang peka aja sama cewek lo. 😉 Becanda deng! 🤣",
+      "sentiment": "neutral",
+      "mood": "chill"
+    }
+  ],
+  "personality": {
+    "detectedMood": "neutral",
+    "preferredStyle": "casual",
+    "topicInterests": [],
+    "communicationPattern": "balanced"
+  },
+  "memory": {
+    "personalInfo": [
+      {
+        "type": "identity",
+        "value": "cantik ga",
+        "timestamp": "2025-10-17T17:22:11.355Z",
+        "context": "cwe gw cantik ga?"
+      }
+    ],
+    "sharedMoments": [],
+    "preferences": [],
+    "relationships": [],
+    "importantDates": []
+  },
+  "behaviorAnalysis": {
+    "typingSpeed": "medium",
+    "messageLength": "medium",
+    "emojiUsage": false,
+    "responseTime": [],
+    "activeHours": [
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17
+    ]
+  }
+}

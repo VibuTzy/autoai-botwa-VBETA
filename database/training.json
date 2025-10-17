@@ -1,0 +1,71 @@
+{
+  "totalInteractions": 8,
+  "learningPatterns": {
+    "short": 8
+  },
+  "responseStyles": {},
+  "emotionalIntelligence": {
+    "neutral": 8
+  },
+  "conversationalContext": {},
+  "userBehaviorPatterns": {
+    "253128779771942@lid": {
+      "emoji": 0,
+      "slang": 0,
+      "total": 8
+    }
+  },
+  "timeBasedLearning": {
+    "afternoon": [
+      {
+        "userLength": 18,
+        "botLength": 122,
+        "sentiment": "neutral",
+        "timestamp": "2025-10-17T17:15:47.545Z"
+      },
+      {
+        "userLength": 17,
+        "botLength": 184,
+        "sentiment": "neutral",
+        "timestamp": "2025-10-17T17:16:32.737Z"
+      },
+      {
+        "userLength": 13,
+        "botLength": 59,
+        "sentiment": "neutral",
+        "timestamp": "2025-10-17T17:17:43.610Z"
+      },
+      {
+        "userLength": 18,
+        "botLength": 89,
+        "sentiment": "neutral",
+        "timestamp": "2025-10-17T17:18:21.578Z"
+      },
+      {
+        "userLength": 8,
+        "botLength": 104,
+        "sentiment": "neutral",
+        "timestamp": "2025-10-17T17:20:31.983Z"
+      },
+      {
+        "userLength": 17,
+        "botLength": 194,
+        "sentiment": "neutral",
+        "timestamp": "2025-10-17T17:22:11.355Z"
+      },
+      {
+        "userLength": 21,
+        "botLength": 159,
+        "sentiment": "neutral",
+        "timestamp": "2025-10-17T17:25:41.752Z"
+      },
+      {
+        "userLength": 24,
+        "botLength": 115,
+        "sentiment": "neutral",
+        "timestamp": "2025-10-17T17:35:09.005Z"
+      }
+    ]
+  },
+  "lastTrainingUpdate": "2025-10-17T17:35:09.006Z"
+}
