@@ -131,3 +131,7 @@ dist
 
 # Replit debugger
 .breakpoints
+
+# WhatsApp Bot specific
+session/
+database/
