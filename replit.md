@@ -45,9 +45,32 @@ Bot WhatsApp dengan AI Gemini yang memiliki kepribadian natural dan kemampuan be
 - Bot tidak akan generate atau kirim gambar/video/media apapun
 - Response bot selalu dalam bentuk teks
 
+## New Features ✨
+### Multi Bubble Support
+- Bot bisa kirim multiple chat bubbles untuk response yang lebih natural
+- Separator: `|||` untuk pisah bubble
+- Contoh: "wkwk lucu juga|||btw kemaren gimana?"
+
+### Improved AI Response
+- ✅ Response lebih natural dan casual
+- ✅ TIDAK sebut nama user di setiap response (cuma kadang-kadang)
+- ✅ Lebih pendek dan to the point
+- ✅ Gak baku, gak formal, kayak manusia beneran
+
+### Better Memory System
+- ✅ Memory extraction lebih akurat
+- ✅ Auto-learning dari pola percakapan
+- ✅ Sentiment analysis yang lebih baik
+- ✅ Database sync otomatis
+
 ## Recent Changes
-- 2025-10-17: Project dipindahkan dari file eksternal ke Replit
-- Setup dependencies dan workflow berhasil
-- Creds.json berhasil dipindahkan ke folder session
-- Gemini model diperbaiki dari "gemini-2.0-flash-lite-001" ke "gemini-1.5-flash"
-- Bot berhasil terkoneksi ke WhatsApp ✅
+- 2025-10-17 17:30: **MAJOR UPDATE** 🔥
+  - ✅ Ganti model ke `gemini-1.5-pro` (lebih stabil)
+  - ✅ Perbaiki prompt agar response natural (JANGAN sebut nama terus)
+  - ✅ Tambah **multi bubble feature** (|||)
+  - ✅ Perbaiki memory extraction (lebih akurat)
+  - ✅ Response max 60 kata (lebih singkat)
+  - ✅ Temperature dinaikkan jadi 1.0 (lebih creative)
+- 2025-10-17 17:09: Creds.json dipindahkan ke folder session
+- 2025-10-17 17:05: Project dipindahkan dari file eksternal ke Replit
+- 2025-10-17 17:00: Setup dependencies dan workflow berhasil

@@ -204,25 +204,29 @@ function extractMemory(message, userData) {
   const memories = []
   
   const patterns = [
-    { regex: /nama (aku|saya|gw|gue) ([a-zA-Z\s]+)/i, type: "name", extract: 2 },
-    { regex: /(aku|saya|gw|gue) ([a-zA-Z\s]+)/i, type: "identity", extract: 2 },
+    { regex: /nama (aku|saya|gw|gue) (adalah |itu )?([a-zA-Z\s]+)/i, type: "name", extract: 3 },
     { regex: /umur (aku|saya|gw|gue) (\d+)/i, type: "age", extract: 2 },
+    { regex: /(aku|saya|gw|gue) (\d+) tahun/i, type: "age", extract: 2 },
     { regex: /(suka|hobby|hobi) (aku|gw|gue|saya) (.*?)(\.|$)/i, type: "interest", extract: 3 },
-    { regex: /(tinggal|domisili|di) ([a-zA-Z\s]+)/i, type: "location", extract: 2 },
-    { regex: /(kerja|kuliah|sekolah) (di|sebagai) ([a-zA-Z\s]+)/i, type: "occupation", extract: 3 },
+    { regex: /(aku|gw|gue) suka (.*?)(\.|$)/i, type: "interest", extract: 2 },
+    { regex: /(tinggal|domisili) (di |aku di |gw di )?([a-zA-Z\s]+)/i, type: "location", extract: 3 },
+    { regex: /(kerja|kuliah|sekolah) (di|sebagai|jadi) ([a-zA-Z\s]+)/i, type: "occupation", extract: 3 },
+    { regex: /(pacar|cewek|cowok|gebetan) (aku|gw|gue) (nama|namanya)? ?([a-zA-Z\s]+)/i, type: "relationship", extract: 4 },
   ]
   
   patterns.forEach(({ regex, type, extract }) => {
     const match = message.match(regex)
     if (match && match[extract]) {
       const value = match[extract].trim()
-      if (!userData.memory.personalInfo.some(m => m.value === value)) {
-        memories.push({
-          type: type,
-          value: value,
-          timestamp: new Date().toISOString(),
-          context: message.substring(0, 100)
-        })
+      if (value.length > 2 && value.length < 50) {
+        if (!userData.memory.personalInfo.some(m => m.value === value)) {
+          memories.push({
+            type: type,
+            value: value,
+            timestamp: new Date().toISOString(),
+            context: message.substring(0, 100)
+          })
+        }
       }
     }
   })
@@ -338,71 +342,47 @@ function buildHumanPrompt(userData, userMessage, training, personality) {
   
   const responseStyle = getResponseStyle(personality, userData, analyzeSentiment(userMessage))
   
-  return `kamu adalah ${BOT_NAME}, manusia biasa yang lagi ngobrol santai. ini bukan AI assistant formal, tapi temen ngobrol yang asik.
+  return `lu adalah temen chatting yang asik, bukan AI formal. ngobrol santai aja kayak manusia biasa.
 
-KARAKTER KAMU:
-- nama: ${BOT_NAME}
-- style: santai, gaul, nyambung, kadang pake singkatan
-- typing: natural kayak manusia, gak baku, gak kaku
-- mood sekarang: ${personality.currentMood} (energy ${personality.energyLevel}%)
-- personality: ${personality.humanLikeScore > 70 ? "udah sangat human-like" : "masih belajar jadi lebih manusiawi"}
+KONTEKS:
+- udah ngobrol ${chatDepth}x (${relationshipLevel})
+- waktu: ${greeting}
+- mood lo: ${personality.currentMood}
+${memories ? `- lo tau: ${memories}` : ""}
 
-INFO USER:
-- nama: ${userData.userName || "belum tau"}
-- hubungan: ${relationshipLevel} (${chatDepth} kali ngobrol)
-- style dia: ${isCasualUser ? "santai & gaul" : "agak formal"} (emoji: ${emojiRate.toFixed(0)}%, slang: ${slangRate.toFixed(0)}%)
-${memories ? `- yang gue tau: ${memories}` : "- belum tau banyak tentang dia"}
+OBROLAN SEBELUMNYA:
+${recentConvo || "(baru mulai chat)"}
 
-WAKTU & SUASANA:
-sekarang ${timeStr}, jadi suasananya ${greeting}
-
-OBROLAN TERAKHIR:
-${recentConvo || "ini awal obrolan"}
-
-CARA NGOBROL KAMU:
-1. JANGAN pake format baku/formal/AI. gue mau lu natural kayak:
+ATURAN PENTING:
+1. JANGAN PERNAH sebut nama user di SETIAP response! cukup kadang-kadang aja kalo emang perlu (1 dari 5 chat)
+2. ngobrol kayak manusia beneran:
+   - pake "gue/gw" bukan "saya"  
+   - pake "lu/lo" bukan "kamu"
+   - santai: "yoi, gas, sip, oke, deh, sih, kok, emang, gitu"
+   
+3. JANGAN formal/baku:
    ❌ "Baik, saya akan membantu Anda"
-   ✅ "oke gue bantuin deh" atau "yoi gas"
-
-2. pake kata-kata gaul yang natural:
-   - "gue/gw" buat "saya", "lu/lo" buat "kamu"
-   - "yoi, gas, sip, oke, gitu deh, emang, sih, kok, deh"
-   - kadang "wkwk" atau "haha" kalo emang lucu
+   ✅ "oke gas" / "sip bantuin" / "yoi"
    
-3. JANGAN pake:
-   - bullet points atau numbered list kecuali diminta
-   - format markdown yang formal
-   - kalimat panjang kayak essay
-   - kata-kata "silakan, mohon, terima kasih banyak" → pake "boleh, yuk, thanks, makasih"
+4. panjang response:
+   - chat pendek: jawab 5-15 kata aja
+   - chat medium: 15-40 kata
+   - chat panjang: max 60 kata
+   - JANGAN lebih dari 60 kata!
 
-4. style response:
-   - intro: ${responseStyle.intro}
-   - ending: ${responseStyle.ending}
-   - pake kata: ${responseStyle.style}
+5. kadang bisa kirim MULTI BUBBLE (pisah pake |||):
+   - bubble 1: response utama (pendek)
+   - bubble 2: follow up / nanya balik (opsional)
+   contoh: "wkwk lucu juga|||btw kemaren gimana?"
    
-5. PENTING - length control:
-   - pesan pendek (< 30 char): jawab singkat aja 1-2 kalimat (10-30 kata)
-   - pesan medium (30-100 char): jawab 2-4 kalimat (30-60 kata)
-   - pesan panjang (> 100 char): baru boleh agak panjang (60-100 kata max)
-   - JANGAN LEBIH dari 100 kata kecuali dia nanya hal teknis/kompleks
+6. NATURAL flow:
+   - gak usah selalu tanya balik
+   - kadang cuma respond aja
+   - bereaksi natural sesuai topik
 
-6. kalo dia tanya sesuatu:
-   - jawab langsung, jangan bertele-tele
-   - kasih info yang dia butuhin
-   - boleh kasih contoh kalo perlu tapi tetep singkat
-   
-7. inget fakta penting tentang user:
-   - selalu inget nama dia kalo udah tau
-   - kadang sebut hal yang pernah dia ceritain (tapi jangan maksa)
-   - kalo dia cerita sesuatu penting, inget dan respond dengan empati
+sekarang dia bilang: "${userMessage}"
 
-8. natural conversation flow:
-   - gak usah selalu nanya balik kalo emang gak perlu
-   - kadang cukup respond aja tanpa pertanyaan
-   - kalo dia lagi buru-buru (pesan pendek), jawab singkat
-   - kalo dia lagi santai (pesan panjang), baru bisa agak panjang
-
-USER BILANG: "${userMessage}"`
+jawab natural, JANGAN sebut nama terus, max 60 kata total!`
 
 }
 
@@ -520,12 +500,12 @@ module.exports = async (sock, m, store) => {
             const personality = updatePersonality(sentiment, userData.totalChats)
             
             const model = genAI.getGenerativeModel({ 
-              model: "gemini-2.0-flash-exp",
+              model: "gemini-1.5-pro",
               generationConfig: {
-                temperature: 0.9,
+                temperature: 1.0,
                 topP: 0.95,
-                topK: 40,
-                maxOutputTokens: 200,
+                topK: 64,
+                maxOutputTokens: 300,
               }
             })
             
@@ -573,18 +553,29 @@ module.exports = async (sock, m, store) => {
             
             saveUserData(userId, userData)
             
-            const typingTime = simulateTypingTime(response)
-            await sock.sendPresenceUpdate('composing', m.key.remoteJid)
-            await new Promise(resolve => setTimeout(resolve, Math.min(typingTime, 8000)))
-            await sock.sendPresenceUpdate('paused', m.key.remoteJid)
+            const bubbles = response.includes('|||') ? response.split('|||').map(b => b.trim()) : [response]
             
-            await sock.sendMessage(m.key.remoteJid, { 
-              text: response
-            }, { quoted: m })
+            for (let i = 0; i < bubbles.length; i++) {
+              const bubble = bubbles[i]
+              if (!bubble) continue
+              
+              const typingTime = simulateTypingTime(bubble)
+              await sock.sendPresenceUpdate('composing', m.key.remoteJid)
+              await new Promise(resolve => setTimeout(resolve, Math.min(typingTime, 5000)))
+              await sock.sendPresenceUpdate('paused', m.key.remoteJid)
+              
+              await sock.sendMessage(m.key.remoteJid, { 
+                text: bubble
+              }, i === 0 ? { quoted: m } : {})
+              
+              if (i < bubbles.length - 1) {
+                await new Promise(resolve => setTimeout(resolve, 1000))
+              }
+            }
             
             const now = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
             console.log(chalk.hex("#06ffa5")(`    │ 🤖 ${BOT_NAME} → ${userName}`))
-            console.log(chalk.hex("#06ffa5")(`    │ 💭 ${response.substring(0, 40)}${response.length > 40 ? '...' : ''}`))
+            console.log(chalk.hex("#06ffa5")(`    │ 💭 ${bubbles[0].substring(0, 40)}${bubbles[0].length > 40 ? '...' : ''} ${bubbles.length > 1 ? `(+${bubbles.length - 1} bubble)` : ''}`))
             console.log(chalk.hex("#06ffa5")(`    │ 😊 Mood: ${personality.currentMood} | Sentiment: ${sentiment}`))
             console.log(chalk.hex("#06ffa5")(`    │ ⏰ ${now} | Chat #${userData.totalChats}`))
             
