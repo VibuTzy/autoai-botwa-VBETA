@@ -1,0 +1,19 @@
+{
+ "main": "index.js",
+ "type": "commonjs",
+ "scripts": {
+  "start": "node index.js"
+ },
+ "dependencies": {
+  "@google/generative-ai": "^0.24.1",
+  "@hapi/boom": "^10.0.1",
+  "@whiskeysockets/baileys": "^7.0.0-rc.5",
+  "chalk": "^4.1.2",
+  "fs": "^0.0.1-security",
+  "os": "^0.1.2",
+  "path": "^0.12.7",
+  "pino": "^10.0.0",
+  "qrcode-terminal": "^0.12.0",
+  "systeminformation": "^5.27.11"
+ }
+}
