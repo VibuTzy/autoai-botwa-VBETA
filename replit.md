@@ -39,7 +39,15 @@ Bot WhatsApp dengan AI Gemini yang memiliki kepribadian natural dan kemampuan be
 ## Status
 ✅ Bot berjalan dengan baik dan siap untuk pairing dengan WhatsApp
 
+## Important Notes
+⚠️ **Bot hanya mengirim teks, tidak kirim media**
+- Bot bisa membaca konten pesan + caption dari gambar/video yang dikirim user
+- Bot tidak akan generate atau kirim gambar/video/media apapun
+- Response bot selalu dalam bentuk teks
+
 ## Recent Changes
 - 2025-10-17: Project dipindahkan dari file eksternal ke Replit
 - Setup dependencies dan workflow berhasil
-- Bot ready untuk pairing
+- Creds.json berhasil dipindahkan ke folder session
+- Gemini model diperbaiki dari "gemini-2.0-flash-lite-001" ke "gemini-1.5-flash"
+- Bot berhasil terkoneksi ke WhatsApp ✅
