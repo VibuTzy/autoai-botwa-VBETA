@@ -85,8 +85,10 @@ async function mulai() {
       const reason = lastDisconnect?.error?.output?.payload?.message || "Unknown"
       const now = new Date().toLocaleTimeString("id-ID", { hour12: false })
 
-      if (connection === "open")
+      if (connection === "open") {
         console.log(chalk.hex("#ff9f1c")(`[${now}] 🌟 Connected to WhatsApp Web`))
+        messageHandler.startDashboard(sock)
+      }
       if (connection === "close") {
         console.log(chalk.hex("#ffb86c")(`[${now}] ⚠️ Disconnected (${code}) • ${reason}`))
         if (code !== DisconnectReason.loggedOut) setTimeout(() => mulai(), 5000)

@@ -46,31 +46,55 @@ Bot WhatsApp dengan AI Gemini yang memiliki kepribadian natural dan kemampuan be
 - Response bot selalu dalam bentuk teks
 
 ## New Features ✨
-### Multi Bubble Support
-- Bot bisa kirim multiple chat bubbles untuk response yang lebih natural
-- Separator: `|||` untuk pisah bubble
-- Contoh: "wkwk lucu juga|||btw kemaren gimana?"
 
-### Improved AI Response
+### 🖼️ Image Analysis (BARU!)
+- ✅ Bot bisa **deskripsi gambar** yang dikirim user
+- ✅ Bot bisa **analisis video** (thumbnail)
+- ✅ Pakai AI vision untuk deteksi konten
+- ✅ Response dalam bahasa gaul & natural
+- ✅ Bisa baca caption + analisis gambar sekaligus
+
+### 📊 Dashboard Progress (BARU!)
+- ✅ **Auto-report ke owner setiap 1 jam**
+- ✅ Statistik: total interaksi, user aktif, human-like score
+- ✅ Learning progress: short/medium/long messages
+- ✅ Sentiment tracking: positive/casual/neutral/negative
+- ✅ Status: mood & energy level bot
+- ✅ History tersimpan di `database/progress.json`
+
+### 💬 Multi Bubble Support
+- ✅ Bot bisa kirim multiple chat bubbles untuk response lebih natural
+- ✅ Separator: `|||` untuk pisah bubble
+- ✅ Contoh: "wkwk lucu juga|||btw kemaren gimana?"
+
+### 🤖 Improved AI Response
 - ✅ Response lebih natural dan casual
 - ✅ TIDAK sebut nama user di setiap response (cuma kadang-kadang)
-- ✅ Lebih pendek dan to the point
+- ✅ Lebih pendek dan to the point (max 60 kata)
 - ✅ Gak baku, gak formal, kayak manusia beneran
 
-### Better Memory System
-- ✅ Memory extraction lebih akurat
+### 🧠 Better Memory System
+- ✅ Memory extraction lebih akurat (nama, umur, hobi, relationship, dll)
 - ✅ Auto-learning dari pola percakapan
 - ✅ Sentiment analysis yang lebih baik
 - ✅ Database sync otomatis
+- ✅ User behavior tracking
 
 ## Recent Changes
-- 2025-10-17 17:30: **MAJOR UPDATE** 🔥
-  - ✅ Ganti model ke `gemini-1.5-pro` (lebih stabil)
-  - ✅ Perbaiki prompt agar response natural (JANGAN sebut nama terus)
-  - ✅ Tambah **multi bubble feature** (|||)
-  - ✅ Perbaiki memory extraction (lebih akurat)
-  - ✅ Response max 60 kata (lebih singkat)
-  - ✅ Temperature dinaikkan jadi 1.0 (lebih creative)
+- 2025-10-17 17:35: **SUPER UPDATE** 🚀🔥
+  - ✅ Model fix ke `gemini-2.0-flash-001` (STABLE, gak error lagi!)
+  - ✅ **IMAGE ANALYSIS** - Bot bisa deskripsi gambar/video!
+  - ✅ **DASHBOARD PROGRESS** - Auto kirim laporan ke owner setiap jam
+  - ✅ Multi bubble support (|||)
+  - ✅ Response super natural (gak sebut nama terus)
+  - ✅ Memory extraction lebih pintar
+  - ✅ Auto-training & learning system enhanced
+  
+- 2025-10-17 17:30: MAJOR UPDATE
+  - Perbaiki prompt agar response natural
+  - Tambah multi bubble feature
+  - Response max 60 kata
+  - Temperature dinaikkan jadi 1.0
+  
 - 2025-10-17 17:09: Creds.json dipindahkan ke folder session
 - 2025-10-17 17:05: Project dipindahkan dari file eksternal ke Replit
-- 2025-10-17 17:00: Setup dependencies dan workflow berhasil

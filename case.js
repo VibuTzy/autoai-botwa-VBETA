@@ -5,13 +5,17 @@ const { GoogleGenerativeAI } = require("@google/generative-ai")
 
 const GEMINI_API_KEY = "AIzaSyAQBb4drLzdwMJkFAf8wFYWx5k3-v6snQU"
 const BOT_NAME = "NEURON DIFFERENT"
+const OWNER_NUMBER = "996225376115@s.whatsapp.net"
 const DB_DIR = path.join(__dirname, "database")
 const CONFIG_FILE = path.join(DB_DIR, "config.json")
 const USERS_DIR = path.join(DB_DIR, "users")
 const TRAINING_FILE = path.join(DB_DIR, "training.json")
 const PERSONALITY_FILE = path.join(DB_DIR, "personality.json")
+const PROGRESS_FILE = path.join(DB_DIR, "progress.json")
 
 const genAI = new GoogleGenerativeAI(GEMINI_API_KEY)
+
+let dashboardInterval = null
 
 // ═══════════════════════════════════════════════════
 // Database & Memory Management
@@ -306,6 +310,133 @@ function getResponseStyle(personality, userData, sentiment) {
 }
 
 // ═══════════════════════════════════════════════════
+// Dashboard Progress System
+// ═══════════════════════════════════════════════════
+
+function getProgressData() {
+  const training = getTrainingData()
+  const personality = getPersonality()
+  const config = getConfig()
+  
+  const activeUsersCount = Object.keys(config.activeUsers).filter(k => config.activeUsers[k]).length
+  const totalUsers = fs.readdirSync(USERS_DIR).length
+  
+  return {
+    timestamp: new Date().toISOString(),
+    totalInteractions: training.totalInteractions,
+    activeUsers: activeUsersCount,
+    totalUsers: totalUsers,
+    humanLikeScore: personality.humanLikeScore,
+    mood: personality.currentMood,
+    energyLevel: personality.energyLevel,
+    learningPatterns: training.learningPatterns,
+    emotionalIntelligence: training.emotionalIntelligence
+  }
+}
+
+function saveProgress(data) {
+  let progressHistory = []
+  if (fs.existsSync(PROGRESS_FILE)) {
+    progressHistory = JSON.parse(fs.readFileSync(PROGRESS_FILE, "utf8"))
+  }
+  progressHistory.push(data)
+  if (progressHistory.length > 100) {
+    progressHistory = progressHistory.slice(-100)
+  }
+  fs.writeFileSync(PROGRESS_FILE, JSON.stringify(progressHistory, null, 2))
+}
+
+async function sendDashboardToOwner(sock) {
+  try {
+    const progress = getProgressData()
+    saveProgress(progress)
+    
+    const now = new Date()
+    const timeStr = now.toLocaleString('id-ID', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'Asia/Jakarta'
+    })
+    
+    const dashboard = `╭─── 🧠 NEURON PROGRESS REPORT ───╮
+│
+│ 📅 ${timeStr}
+│
+│ 📊 STATISTIK:
+│ • Total Interaksi: ${progress.totalInteractions}
+│ • User Aktif: ${progress.activeUsers}/${progress.totalUsers}
+│ • Human-like Score: ${progress.humanLikeScore.toFixed(1)}%
+│
+│ 🎭 STATUS:
+│ • Mood: ${progress.mood}
+│ • Energy: ${progress.energyLevel}%
+│
+│ 📈 LEARNING:
+│ • Short: ${progress.learningPatterns.short || 0}
+│ • Medium: ${progress.learningPatterns.medium || 0}
+│ • Long: ${progress.learningPatterns.long || 0}
+│
+│ 😊 SENTIMENT:
+│ • Positive: ${progress.emotionalIntelligence.positive || 0}
+│ • Casual: ${progress.emotionalIntelligence.casual || 0}
+│ • Neutral: ${progress.emotionalIntelligence.neutral || 0}
+│ • Negative: ${progress.emotionalIntelligence.negative || 0}
+│
+╰────────────────────────────────╯`
+
+    await sock.sendMessage(OWNER_NUMBER, { text: dashboard })
+    console.log(chalk.hex("#06ffa5")(`📊 Dashboard sent to owner at ${timeStr}`))
+  } catch (err) {
+    console.error(chalk.hex("#ff006e")("❌ Dashboard error:"), err.message)
+  }
+}
+
+function startDashboardScheduler(sock) {
+  if (dashboardInterval) clearInterval(dashboardInterval)
+  
+  dashboardInterval = setInterval(() => {
+    sendDashboardToOwner(sock)
+  }, 3600000)
+  
+  console.log(chalk.hex("#06ffa5")("📊 Dashboard scheduler started (every 1 hour)"))
+}
+
+// ═══════════════════════════════════════════════════
+// Image Analysis
+// ═══════════════════════════════════════════════════
+
+async function analyzeImage(imageBuffer, caption, userData) {
+  try {
+    const model = genAI.getGenerativeModel({ 
+      model: "gemini-2.0-flash-001"
+    })
+    
+    const imagePart = {
+      inlineData: {
+        data: imageBuffer.toString('base64'),
+        mimeType: 'image/jpeg'
+      }
+    }
+    
+    const prompt = caption 
+      ? `lu lagi chat sama temen. dia kirim gambar dengan caption: "${caption}". deskripsi gambar ini dengan santai dan natural (max 40 kata). pake bahasa gaul: gue/gw, lu/lo, sip, oke, dll. JANGAN formal!`
+      : `lu lagi chat sama temen. dia kirim gambar tanpa caption. deskripsi gambar ini dengan santai (max 30 kata). pake bahasa gaul: gue/gw, sip, oke. JANGAN formal!`
+    
+    const result = await model.generateContent([prompt, imagePart])
+    const response = result.response.text()
+    
+    return response.trim()
+  } catch (err) {
+    console.error(chalk.hex("#ff006e")("❌ Image analysis error:"), err.message)
+    return null
+  }
+}
+
+// ═══════════════════════════════════════════════════
 // Advanced Prompt Engineering
 // ═══════════════════════════════════════════════════
 
@@ -471,7 +602,7 @@ module.exports = async (sock, m, store) => {
       }
 
       default: {
-        if (isAutoAIActive(userId) && body.trim().length > 0) {
+        if (isAutoAIActive(userId)) {
           const userData = getUserData(userId)
           userData.userName = userName
           userData.totalChats++
@@ -479,6 +610,61 @@ module.exports = async (sock, m, store) => {
           const currentHour = new Date().getHours()
           userData.behaviorAnalysis.activeHours.push(currentHour)
           userData.behaviorAnalysis.emojiUsage = /[\p{Emoji}]/u.test(body)
+          
+          const hasImage = m.message?.imageMessage
+          const hasVideo = m.message?.videoMessage
+          
+          if (hasImage || hasVideo) {
+            try {
+              await humanDelay(sock, m)
+              
+              const quoted = m.message.imageMessage || m.message.videoMessage
+              const mediaBuffer = await sock.downloadMediaMessage(m)
+              
+              const imageDesc = await analyzeImage(mediaBuffer, body, userData)
+              
+              if (imageDesc) {
+                const bubbles = imageDesc.includes('|||') ? imageDesc.split('|||').map(b => b.trim()) : [imageDesc]
+                
+                for (let i = 0; i < bubbles.length; i++) {
+                  const bubble = bubbles[i]
+                  if (!bubble) continue
+                  
+                  const typingTime = simulateTypingTime(bubble)
+                  await sock.sendPresenceUpdate('composing', m.key.remoteJid)
+                  await new Promise(resolve => setTimeout(resolve, Math.min(typingTime, 5000)))
+                  await sock.sendPresenceUpdate('paused', m.key.remoteJid)
+                  
+                  await sock.sendMessage(m.key.remoteJid, { 
+                    text: bubble
+                  }, i === 0 ? { quoted: m } : {})
+                  
+                  if (i < bubbles.length - 1) {
+                    await new Promise(resolve => setTimeout(resolve, 1000))
+                  }
+                }
+                
+                userData.conversationFlow.push({
+                  timestamp: new Date().toISOString(),
+                  user: body || "(image/video)",
+                  bot: imageDesc,
+                  sentiment: "neutral",
+                  mood: getPersonality().currentMood
+                })
+                
+                if (userData.conversationFlow.length > 50) {
+                  userData.conversationFlow = userData.conversationFlow.slice(-50)
+                }
+                
+                saveUserData(userId, userData)
+              }
+            } catch (imgErr) {
+              console.error(chalk.hex("#ff006e")("❌ Image handling error:"), imgErr.message)
+            }
+            return
+          }
+          
+          if (!body.trim().length) return
           
           await humanDelay(sock, m)
           
@@ -500,7 +686,7 @@ module.exports = async (sock, m, store) => {
             const personality = updatePersonality(sentiment, userData.totalChats)
             
             const model = genAI.getGenerativeModel({ 
-              model: "gemini-1.5-pro",
+              model: "gemini-2.0-flash-001",
               generationConfig: {
                 temperature: 1.0,
                 topP: 0.95,
@@ -612,6 +798,13 @@ process.on("uncaughtException", err => {
 process.on("unhandledRejection", err => {
   console.error(chalk.hex("#ff006e")("    ⚠️  Unhandled Rejection:"), err.message)
 })
+
+// ═══════════════════════════════════════════════════
+// Export Dashboard Scheduler
+// ═══════════════════════════════════════════════════
+
+module.exports.startDashboard = startDashboardScheduler
+module.exports.sendDashboard = sendDashboardToOwner
 
 // ═══════════════════════════════════════════════════
 // Hot Reload
